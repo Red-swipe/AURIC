@@ -4,9 +4,9 @@ AURIC is an automated XAUUSD market-structure and trading engine. It exists to t
 
 ## Status
 
-**Setup only.** This repository currently contains structure and documentation. The Python, YAML, TOML and text files are empty placeholders: there is no implementation, configuration, test suite or CI workflow yet. No backtest has been run, no demo trading has started, and no edge is proven.
+**Phase 0 setup only.** This repository contains structure, documentation, `config/settings.yaml` with the values from `STRATEGY.md`, and a test that checks those values. The package modules are empty placeholders: there is no implementation or CI workflow yet. No backtest has been run, no demo trading has started, and no edge is proven.
 
-There are no install or run commands yet.
+Run the Phase 0 tests with `python -m pytest`.
 
 ## Documents
 

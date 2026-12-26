@@ -2,7 +2,7 @@
 
 **Goal:** find out honestly whether the rules in `STRATEGY.md` have an edge, then run them on an MT5 demo account.
 
-**Builder:** Ahad bhai, with Claude or ChatGPT writing prompts and OpenCode writing code.
+**Builder:** Mohsin, with his Claude and OpenCode.
 
 **Stack:** Python 3.11+, pandas, PyYAML, pytest, MetaTrader5 (the official package runs on Windows).
 
@@ -28,8 +28,8 @@ ROADMAP.md
 STRATEGY.md
 .env.example                  comments only
 .gitignore
-pyproject.toml                empty placeholder
-requirements.txt              empty placeholder
+pyproject.toml                Python 3.11+, src layout, pytest config
+requirements.txt              dependencies, MetaTrader5 Windows only
 .github/
   workflows/.gitkeep
 docs/
@@ -40,7 +40,7 @@ docs/
   RISK_POLICY.md              risk behaviour and kill switch
   DECISIONS.md                decisions and open questions
 config/
-  settings.yaml               every number from STRATEGY.md (empty for now)
+  settings.yaml               every number and time from STRATEGY.md
   logging.yaml                empty placeholder
 data/                         contents ignored by git
   raw/.gitkeep
@@ -118,7 +118,7 @@ scripts/
   run_paper.py
 ```
 
-Keep the repo **private**. If old `hasanxbt_bot` code is reused, put it in `legacy/` as reference only. It is unverified.
+Repo stays public for now, by owner decision on 26 December 2026. Never commit secrets. If old `hasanxbt_bot` code is reused, put it in `legacy/` as reference only. It is unverified.
 
 **Tests:** one test file per module. Place a module's primary test file in the matching area: strategy rule tests under `tests/strategy/`, risk tests under `tests/risk/`, backtesting tests under `tests/backtesting/`, and other pure module tests under `tests/unit/`. Cross-module and fake-broker flows go under `tests/integration/`; shared hand-checked inputs go under `tests/fixtures/`.
 
@@ -128,7 +128,7 @@ Keep the repo **private**. If old `hasanxbt_bot` code is reused, put it in `lega
 
 ## Phase 0: Setup
 
-- [ ] Create the private repo with both `.md` files, the layout, `.gitignore`, `.env.example` and `config/settings.yaml`
+- [ ] Create the repo with both `.md` files, the layout, `.gitignore`, `.env.example` and `config/settings.yaml`. Repo stays public for now, by owner decision on 26 December 2026. Never commit secrets
 - [ ] Ahad bhai reads `STRATEGY.md` and marks any CHOICE he disagrees with, **before** any backtest
 
 **Done when:** `pytest` runs and his sign off is in the Change Log.

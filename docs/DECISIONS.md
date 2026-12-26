@@ -35,6 +35,17 @@ Decisions use ISO dates. Each records the problem, alternatives considered, the 
 - **Reason:** It matches `STRATEGY.md` §1 and `ROADMAP.md`. The project succeeds if it honestly finds no edge, and real money is explicitly outside the roadmap. A configuration switch is weaker than removing the path.
 - **Consequences:** `execution_guard` checks demo status, the kill switch and attached protection before every order. The broker package is demo-only and cannot be reached directly by strategy. Any future proposal for live trading requires a new decision and a ROADMAP change, not a flag. The paper path does not receive order-capable objects.
 
+## D-004 — Repository stays public for now
+
+- **Date:** 2026-12-26
+- **Problem:** `ROADMAP.md` required the repository to stay private, but the owner has decided to keep it public for now.
+- **Options:**
+  - A. Keep the repository private as originally required.
+  - B. Keep the repository public for now.
+- **Decision:** Adopt option B. Repo stays public for now, by owner decision on 26 December 2026. Never commit secrets.
+- **Reason:** The repository owner decided to keep the repository public for now.
+- **Consequences:** Both private-repo requirements in `ROADMAP.md` now state the public-for-now decision and the no-secrets rule. Secrets, credentials, account numbers and `.env` must never be committed, and `.env` remains ignored by git. No strategy or risk rule changes.
+
 ## Open Questions
 
 These items remain undefined or contradictory. No value is to be guessed. The demo loop question is new; OQ-21 is retained below as resolved.

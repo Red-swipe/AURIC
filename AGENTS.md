@@ -4,7 +4,16 @@
 
 AURIC is an automated XAUUSD market-structure and trading engine. Its purpose is to find out honestly whether the rules in `STRATEGY.md` have an edge, and only then to run them on an MT5 demo account. There is no live trading path.
 
-Current status: repository structure and documentation only. Every Python, YAML, TOML and text file in this tree is empty. There is no code, no test suite and no proven edge.
+Current status: Phase 0 setup only. `config/settings.yaml` holds the values from `STRATEGY.md`, `tests/unit/test_settings.py` checks them, and the package modules remain empty placeholders. There is no trading implementation and no proven edge.
+
+## Roles
+
+Zaidi and his Claude are the architects. Mohsin, his Claude and his OpenCode build.
+
+- One phase per branch and one pull request per phase.
+- Builders never merge to main. Zaidi approves every merge.
+- Builders do not change `STRATEGY.md`, gate thresholds, `ARCHITECTURE.md` boundaries or open decisions without Zaidi's approval.
+- Every pull request includes real test output and a list of open questions.
 
 ## Read first
 
