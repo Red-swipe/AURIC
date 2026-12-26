@@ -2,7 +2,7 @@
 
 ## Current status
 
-The test directories exist only as placeholders. There are no tests and no implementation yet, so no test command is defined here and none should be invented.
+Phase 0 has one test file, `tests/unit/test_settings.py`, which checks `config/settings.yaml` against `STRATEGY.md`. Run the suite with `python -m pytest`. The package modules are still empty placeholders and no trading implementation exists yet.
 
 ## Tests first
 

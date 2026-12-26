@@ -1,0 +1,89 @@
+# Values transcribed from STRATEGY.md. Source sections are named per block.
+# Commission and slippage are intentionally absent: STRATEGY.md does not define them.
+
+scope:  # STRATEGY.md §1
+  symbol: XAUUSD
+  entry_timeframe: M5
+  bias_timeframes:
+    - H4
+    - D1
+
+time:  # STRATEGY.md §2
+  london_window:
+    centre: "08:00"
+    timezone: Europe/London
+    tolerance_minutes: 20
+    start: "07:40"
+    end: "08:20"
+  asian_range:
+    start_time: "00:00"
+    start_timezone: UTC
+    end_time: "07:40"
+    end_timezone: Europe/London
+  trading_day_rollover:
+    time: "17:00"
+    timezone: America/New_York
+  trade_counter_reset_timezone: Europe/London
+
+candles:  # STRATEGY.md §3
+  source_timeframe: M1
+  built_timeframes:
+    - M5
+    - H4
+    - D1
+  swing_candles_each_side: 2
+
+bias:  # STRATEGY.md §5
+  swing_count: 2
+
+daily_filters:  # STRATEGY.md §4
+  asian_max_gap_minutes: 5
+  asian_ranging_max_ratio: 0.50
+  max_spread_usd: 0.50
+
+entry:  # STRATEGY.md §6, §7
+  sweep:
+    min_distance_usd: 0.30
+  reclaim_within_candles: 2
+  rejection:
+    wick_min_pct: 50
+    close_zone: outer_third
+  trigger_deadline:
+    time: "09:00"
+    timezone: Europe/London
+  entry_moment: next_m1_open
+
+stop_and_target:  # STRATEGY.md §8
+  stop_buffer_usd: 0.50
+  stop_distance_min_usd: 1.50
+  stop_distance_max_usd: 15.00
+  min_reward_to_risk: 2.0
+  max_target_r: 4
+  time_exit:
+    time: "16:00"
+    timezone: America/New_York
+
+risk:  # STRATEGY.md §9
+  risk_per_trade_pct: 0.5
+  max_trades_per_day: 2
+  max_open_positions: 1
+  daily_loss_stop_pct: 1
+  drawdown_kill_switch_pct: 10
+
+recorded_flags:  # STRATEGY.md §10
+  fib:
+    min_retracement_pct: 50
+    max_retracement_pct: 66
+  fvg:
+    lookback_candles: 2
+  order_block:
+    atr_period: 14
+    range_multiple: 1.5
+
+variants:  # STRATEGY.md §11
+  v1_fixed_window:
+    time: "12:00"
+    timezone: Asia/Karachi
+  v2_partial:
+    partial_pct: 50
+    trigger_r: 1
