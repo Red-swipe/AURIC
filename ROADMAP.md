@@ -2,7 +2,7 @@
 
 **Goal:** find out honestly whether the rules in `STRATEGY.md` have an edge, then run them on an MT5 demo account.
 
-**Builder:** Ahad bhai, with Claude or ChatGPT writing prompts and Antigravity writing code.
+**Builder:** Ahad bhai, with Claude or ChatGPT writing prompts and OpenCode writing code.
 
 **Stack:** Python 3.11+, pandas, PyYAML, pytest, MetaTrader5 (the official package runs on Windows).
 
@@ -22,37 +22,121 @@
 ## Repo layout
 
 ```
-STRATEGY.md
+AGENTS.md
+README.md
 ROADMAP.md
-config/config.yaml        every number from STRATEGY.md
-src/bot/clock.py          time zones and windows
-src/bot/data.py           loading, checking, resampling
-src/bot/structure.py      swings, bias, sweep, breaker, rejection, flags
-src/bot/strategy.py       turns closed candles into a Signal or a rejection reason
-src/bot/risk.py           lot size and daily limits
-src/bot/backtest.py       simulated fills and metrics
-src/bot/broker_mt5.py     demo only MT5 adapter
-src/bot/runner.py         paper and demo loop
-tests/                    one test file per module
-data/                     ignored by git
-logs/                     ignored by git
+STRATEGY.md
+.env.example                  comments only
+.gitignore
+pyproject.toml                empty placeholder
+requirements.txt              empty placeholder
+.github/
+  workflows/.gitkeep
+docs/
+  ARCHITECTURE.md             module ownership, imports, data flow
+  BROKER_AND_DATA.md          demo broker and market data
+  VALIDATION.md               the edge gate
+  TESTING.md                  proof and evidence
+  RISK_POLICY.md              risk behaviour and kill switch
+  DECISIONS.md                decisions and open questions
+config/
+  settings.yaml               every number from STRATEGY.md (empty for now)
+  logging.yaml                empty placeholder
+data/                         contents ignored by git
+  raw/.gitkeep
+  processed/.gitkeep
+  samples/.gitkeep
+logs/                         contents ignored by git
+  .gitkeep
+src/
+  auric/
+    __init__.py
+    core/
+      __init__.py
+      models.py               shared domain models
+      enums.py                shared enums
+      interfaces.py           Logger and boundary contracts
+    market_data/
+      __init__.py
+      ingestion.py            loading, checking, gap reporting
+      candles.py              closed-candle rules
+      timeframes.py           building higher timeframes
+      sessions.py             time zones, windows, holidays
+    analysis/
+      __init__.py
+      structure.py            swings and structure
+      bias.py                 higher-timeframe bias
+      liquidity.py            Asian range, sweep, reclaim
+      breaker.py              breaker levels
+      rejection.py            rejection candles
+      fibonacci.py            Fibonacci flag
+      flags.py                FVG and order-block flags
+    strategy/
+      __init__.py
+      strategy.py             the only place that decides trades
+      signals.py              signal and rejection values
+    risk/
+      __init__.py
+      position_sizing.py      lot size
+      risk_manager.py         daily and account limits
+      kill_switch.py          drawdown kill switch
+    execution/
+      __init__.py
+      order_manager.py        order lifecycle
+      execution_guard.py      kill switch, demo, stop and target checks
+    brokers/
+      __init__.py
+      exness/
+        __init__.py
+        connection.py         demo-only MT5 connection
+        symbols.py            symbol discovery and specifications
+        account.py            account and position state
+        orders.py             order checking and sending
+    backtesting/
+      __init__.py
+      engine.py               historical replay using the shared strategy
+      simulator.py            simulated fills
+      costs.py                spread, slippage and commission models
+      metrics.py              performance metrics
+    paper_trading/
+      __init__.py
+      runner.py               paper loop; sends no orders
+    monitoring/
+      __init__.py
+      logger.py               Logger implementation
+      reporting.py            report and trade-record output
+tests/                        one test file per module
+  unit/.gitkeep               pure module tests
+  integration/.gitkeep        cross-module and fake-broker tests
+  strategy/.gitkeep           strategy rule tests
+  risk/.gitkeep               sizing, limits and kill-switch tests
+  backtesting/.gitkeep        simulator, cost and metric tests
+  fixtures/.gitkeep           shared hand-checked inputs
+scripts/
+  download_data.py
+  run_backtest.py
+  run_paper.py
 ```
 
 Keep the repo **private**. If old `hasanxbt_bot` code is reused, put it in `legacy/` as reference only. It is unverified.
 
-`strategy.py` is the only place that makes trade decisions. Backtest, paper and demo all call it.
+**Tests:** one test file per module. Place a module's primary test file in the matching area: strategy rule tests under `tests/strategy/`, risk tests under `tests/risk/`, backtesting tests under `tests/backtesting/`, and other pure module tests under `tests/unit/`. Cross-module and fake-broker flows go under `tests/integration/`; shared hand-checked inputs go under `tests/fixtures/`.
+
+`data/` and `logs/` are ignored by git, except for their tracked `.gitkeep` files. `.env` is also ignored.
+
+`src/auric/strategy/strategy.py` is the only place that makes trade decisions. Backtest, paper and demo all call it.
 
 ## Phase 0: Setup
 
-- [ ] Create the private repo with both `.md` files, the layout, `.gitignore`, `.env.example` and `config.yaml`
+- [ ] Create the private repo with both `.md` files, the layout, `.gitignore`, `.env.example` and `config/settings.yaml`
 - [ ] Ahad bhai reads `STRATEGY.md` and marks any CHOICE he disagrees with, **before** any backtest
 
 **Done when:** `pytest` runs and his sign off is in the Change Log.
 
 ## Phase 1: Time and data
 
-- [ ] `clock.py`: UTC, London, New York and Karachi conversions, window and holiday checks
-- [ ] `data.py`: load M1 CSV, sort, remove duplicates, report gaps, build M5, H4, D1
+- [ ] `src/auric/market_data/sessions.py`: UTC, London, New York and Karachi conversions, window and holiday checks
+- [ ] `src/auric/market_data/ingestion.py`, `src/auric/market_data/candles.py`, `src/auric/market_data/timeframes.py`: load M1 CSV, sort, remove duplicates, report gaps, build M5, H4, D1
 - [ ] Get at least **3 years** of XAUUSD M1 data with its source time zone confirmed (broker export or Dukascopy)
 
 **Tests**
@@ -78,7 +162,7 @@ Keep the repo **private**. If old `hasanxbt_bot` code is reused, put it in `lega
 
 ## Phase 3: Strategy
 
-- [ ] `strategy.py`: `evaluate(bars, now, account) -> Signal | Rejection`
+- [ ] `src/auric/strategy/strategy.py`: `evaluate(bars, now, account) -> Signal | Rejection`
 - [ ] Every rejection has a named reason, logged to `logs/signals.jsonl`
 
 **Tests:** one full accepted long, one accepted short, and one rejection for each rule in sections 4 to 8 of `STRATEGY.md`.
@@ -87,7 +171,7 @@ Keep the repo **private**. If old `hasanxbt_bot` code is reused, put it in `lega
 
 ## Phase 4: Risk
 
-- [ ] `risk.py`: lot size, trade count, daily loss, drawdown kill switch
+- [ ] `src/auric/risk/position_sizing.py`, `src/auric/risk/risk_manager.py`, `src/auric/risk/kill_switch.py`: lot size, trade count, daily loss, drawdown kill switch
 
 **Tests** (contract size 100, stop 5.00 USD, no commission)
 * Equity 10000 gives 0.10 lots
@@ -126,14 +210,14 @@ These thresholds are our choice. Set them now and do not move them.
 
 ## Phase 7: Paper
 
-- [ ] `runner.py` reads live MT5 candles and simulates fills. Sends no orders
+- [ ] `src/auric/paper_trading/runner.py` reads live MT5 candles and simulates fills. Sends no orders
 - [ ] Handles disconnects and restarts
 
 **Done when:** 2 weeks run without crashes and live signals match a backtest of the same days.
 
 ## Phase 8: MT5 demo
 
-- [ ] `broker_mt5.py`: connect, read symbol specs, convert server time, `order_check` then `order_send`, stop and target attached to the order, magic number
+- [ ] `src/auric/brokers/exness/`, `src/auric/execution/`: connect, read symbol specs, convert server time, `order_check` then `order_send`, stop and target attached to the order, magic number
 - [ ] **Refuse to start unless `account_info().trade_mode` is demo.** Check again before every order
 - [ ] On restart, read open positions before doing anything
 - [ ] A kill file in the repo folder stops new orders
@@ -162,9 +246,9 @@ Real money is **not** part of this roadmap.
 
 Paste this to Claude or ChatGPT with the repo connected:
 
-> Read ROADMAP.md and STRATEGY.md. Find the first phase with unchecked boxes. Write one prompt for Antigravity covering only that phase: files to touch, function names and types, tests to write first with expected values, and the done condition. Include the AI agent rules. If anything is undefined, ask me before writing the prompt.
+> Read ROADMAP.md and STRATEGY.md. Find the first phase with unchecked boxes. Write one prompt for OpenCode covering only that phase: files to touch, function names and types, tests to write first with expected values, and the done condition. Include the AI agent rules. If anything is undefined, ask me before writing the prompt.
 
-After Antigravity finishes, ask a **different** chat:
+After OpenCode finishes, ask a **different** chat:
 
 > Review this pull request against ROADMAP.md and STRATEGY.md. Assume it is wrong. Look for lookahead, time zone errors, weakened tests, changed rules and missing checks. Give a pass or fail with file and line.
 

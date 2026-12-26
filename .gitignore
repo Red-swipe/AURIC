@@ -1,0 +1,27 @@
+# Local secrets
+.env
+
+# Python caches and local environments
+__pycache__/
+*.py[cod]
+.pytest_cache/
+.mypy_cache/
+.ruff_cache/
+.venv/
+venv/
+
+# Runtime data: keep only the placeholders
+data/*
+!data/raw/
+!data/processed/
+!data/samples/
+data/raw/*
+!data/raw/.gitkeep
+data/processed/*
+!data/processed/.gitkeep
+data/samples/*
+!data/samples/.gitkeep
+
+# Runtime logs: keep only the placeholder
+logs/*
+!logs/.gitkeep
